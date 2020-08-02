@@ -10,6 +10,7 @@ static const unsigned int VERSION_MINOR = 9;
 static const char* LOADER_DEVICE = "/dev/wmtdetect";
 
 /* standard mediatek devices */
+static const char* WMT_DEVICE = "/dev/stpwmt";
 static const char* WIFI_DEVICE = "/dev/wmtWifi";
 static const char* BLUETOOTH_DEVICE = "/dev/stpbt";
 static const char* GPS_DEVICE = "/dev/stpgps";
@@ -18,9 +19,10 @@ static const char* ANT_DEVICE = "/dev/stpant";
 /* known chip IDs */
 static int chipIDs[] = {
     0x6620, 0x6628, 0x6630, 
-    0x6572, 0x6580, 0x6582, 0x6592, 
+    0x6571, 0x6572, 
+    0x6580, 0x6582, 0x6592, 
     0x8127, 0x8163,
-    0x6571, 0x6752, 0x6735, 
+    0x6752, 0x6735, 
     0x0321, 0x0335, 0x0337 // these are 0x6735
 };
 
@@ -71,7 +73,7 @@ int validateChipID( int chipID )
 
 int main( int argc, char* argv[] )
 {
-    LOG_INFO( "mtinit v%u.%u", VERSION_MAJOR, VERSION_MINOR );
+    LOG_INFO( "openmttools - mtinit v%u.%u", VERSION_MAJOR, VERSION_MINOR );
 
     int avoidReinitialization = 0;
     if ( argc == 2 && !strcmp( argv[ 1 ], "-safe" ) )
@@ -82,7 +84,13 @@ int main( int argc, char* argv[] )
     if ( avoidReinitialization )
     {
         /* try to access the standard devices to hopefully avoid re-initialization */
+        /* TODO maybe the WMT one is enough in all cases? */
         int found = 0;
+        if ( !access( WMT_DEVICE, F_OK ) )
+        {
+            LOG_INFO("WMT device is already present");
+            found = 1;
+        }
         if ( !access( WIFI_DEVICE, F_OK ) )
         {
             LOG_INFO("WiFi device is already present");
@@ -133,6 +141,8 @@ int main( int argc, char* argv[] )
         return -1;
     }
 
+    LOG_INFO( "loader device open: %s", LOADER_DEVICE );
+
     /* chip ID detection */
     int chipID = -1;
     int internalChip = -1;
@@ -168,6 +178,7 @@ int main( int argc, char* argv[] )
         if ( ioctl( loaderFD, COMBO_IOCTL_EXT_CHIP_PWR_OFF ) < 0 )
         {
             LOG_ERROR( "failed to power off external chip" );
+            close( loaderFD );
             return -1;
         }
     }
@@ -175,6 +186,7 @@ int main( int argc, char* argv[] )
     if ( internalChip && chipID == -1 )
     {
         LOG_ERROR( "failed to retrieve the chip ID. Try again" );
+        close( loaderFD );
         return -1;
     }
 
@@ -184,10 +196,11 @@ int main( int argc, char* argv[] )
     {
         /* unknown chip ID */
         LOG_ERROR( "unknown chip ID. this code may need some updates" );
+        close( loaderFD );
         return -1;
     }
 
-    LOG_INFO( "the chip ID is 0x%04x", properChipID );
+    LOG_INFO( "the chip ID is 0x%04x (0x%04x)", properChipID, chipID );
 
     /* set chip ID in the kernel */
     if ( ioctl( loaderFD, COMBO_IOCTL_SET_CHIP_ID, chipID ) < 0 )
@@ -202,12 +215,14 @@ int main( int argc, char* argv[] )
     if ( ioctl(  loaderFD, COMBO_IOCTL_MODULE_CLEANUP, properChipID ) < 0 )
     {
         LOG_ERROR( "failed to cleanup modules" );
+        close( loaderFD );
         return -1;
     }
 
     if (ioctl( loaderFD, COMBO_IOCTL_DO_MODULE_INIT, properChipID ) < 0 )
     {
         LOG_ERROR( "failed to initialize modules" );
+        close( loaderFD );
         return -1;
     }
 
@@ -219,6 +234,8 @@ int main( int argc, char* argv[] )
         loaderFD = -1;
     }
 
+    /* TODO set proper permissions on the new devices */
+    
     LOG_INFO( "initialization finished" );
     return 0;
 }

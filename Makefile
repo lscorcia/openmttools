@@ -1,11 +1,12 @@
 CC=gcc
 CFLAGS=-I.
+LIBS = -lpthread
 BINDIR=bin
 OBJDIR=obj
 
 # executable names
 LOADER=mtinit
-LAUNCHER=mtfw
+LAUNCHER=mtdaemon
 
 all: dirs $(LOADER) $(LAUNCHER)
 
@@ -27,4 +28,4 @@ $(LOADER): $(OBJDIR)/$(LOADER).o
 	$(CC) $(CFLAGS) -o $(BINDIR)/$@ $^
 
 $(LAUNCHER): $(OBJDIR)/$(LAUNCHER).o
-	$(CC) $(CFLAGS) -o $(BINDIR)/$@ $^
+	$(CC) $(CFLAGS) $(LIBS) -o $(BINDIR)/$@ $^
