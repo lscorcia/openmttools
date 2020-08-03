@@ -73,7 +73,7 @@ int validateChipID( int chipID )
 
 int main( int argc, char* argv[] )
 {
-    LOG_INFO( "openmttools - mtinit v%u.%u", VERSION_MAJOR, VERSION_MINOR );
+    LOG_INFO( "Open MT Tools - mtinit v%u.%u", VERSION_MAJOR, VERSION_MINOR );
 
     int avoidReinitialization = 0;
     if ( argc == 2 && !strcmp( argv[ 1 ], "-safe" ) )

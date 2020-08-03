@@ -343,7 +343,7 @@ int search_patch_callback()
 
 int main( int argc, char* argv[] )
 {
-    LOG_INFO( "openmttools - mtdaemon v%u.%u", VERSION_MAJOR, VERSION_MINOR );
+    LOG_INFO( "Open MT Tools - mtdaemon v%u.%u", VERSION_MAJOR, VERSION_MINOR );
 
     strncpy( firmwareFolder, DEFAULT_FIRMWARE_FOLDER, PATH_MAX );
 
