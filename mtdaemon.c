@@ -17,11 +17,11 @@ static const unsigned int VERSION_MINOR = 1;
 /* known (supported) chip IDs */
 /* 6620, 6628 and 6630 need further research */
 static int chipIDs[] = {
-    0x6571, 0x6572, 
-    0x6580, 0x6582, 
-    0x6592, 
-    0x6752, 0x6735, 
-    0x8127, 0x8163,
+    0x6571, 0x6572,
+    0x6580, 0x6582,
+    0x6592,
+    0x6752, 0x6735,
+    0x8127, 0x8163, 0x8167,
     0x0321, 0x0335, 0x0337 // these are 0x6735
 };
 
@@ -32,11 +32,12 @@ typedef struct
 } PatchEntry;
 
 static PatchEntry patchNames[] = {
-    { 0x6571, "ROMv2_patch" },    { 0x6572, "ROMv1_patch" }, 
-    { 0x6580, "ROMv2_lm_patch" }, { 0x6582, "ROMv1_patch" }, 
+    { 0x6571, "ROMv2_patch" },    { 0x6572, "ROMv1_patch" },
+    { 0x6580, "ROMv2_lm_patch" }, { 0x6582, "ROMv1_patch" },
     { 0x6592, "ROMv1_patch" },
     { 0x6752, "ROMv2_lm_patch" }, { 0x6735, "ROMv2_lm_patch" },
-    { 0x8127, "ROMv2_patch" },    { 0x8163, "ROMv2_lm_patch" }
+    { 0x8127, "ROMv2_patch" },    { 0x8163, "ROMv2_lm_patch" },
+    { 0x8167, "ROMv2_lm_patch" }
 };
 static const int patchNamesSize = sizeof( patchNames ) / sizeof( PatchEntry );
 
